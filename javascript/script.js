@@ -5,8 +5,68 @@ document.addEventListener("DOMContentLoaded", function () {
   const dateInput = document.getElementById("date");
   const mealSelect = document.getElementById("meal");
   const offerReserveBtn = document.getElementById("offerReserveBtn");
+  const reservationModal = document.getElementById("reservationModal");
+  const reservationModalMessage = document.getElementById("reservationModalMessage");
+  const reservationModalClose = document.getElementById("reservationModalClose");
+  const reservationModalBar = document.getElementById("reservationModalBar");
+  const MODAL_DURATION_MS = 5500;
+  let modalTimer = null;
+  let modalRemainingMs = MODAL_DURATION_MS;
+  let modalStartedAt = 0;
 
-  // Set minimum selectable reservation date to today (local date)
+  function closeSuccessModal() {
+    if (!reservationModal) return;
+    reservationModal.classList.remove("open");
+    reservationModal.setAttribute("aria-hidden", "true");
+    if (modalTimer) {
+      clearTimeout(modalTimer);
+      modalTimer = null;
+    }
+  }
+
+  function showSuccessModal(message) {
+    if (!reservationModal || !reservationModalMessage) return;
+    if (modalTimer) {
+      clearTimeout(modalTimer);
+      modalTimer = null;
+    }
+
+    reservationModalMessage.textContent = message;
+    reservationModal.classList.remove("open");
+    if (reservationModalBar) {
+      reservationModalBar.style.animation = "none";
+      void reservationModalBar.offsetWidth;
+      reservationModalBar.style.animation = "";
+    }
+
+    reservationModal.classList.add("open");
+    reservationModal.setAttribute("aria-hidden", "false");
+    modalRemainingMs = MODAL_DURATION_MS;
+    modalStartedAt = Date.now();
+    modalTimer = setTimeout(closeSuccessModal, modalRemainingMs);
+  }
+
+  if (reservationModal) {
+    reservationModal.addEventListener("mouseenter", function () {
+      if (!modalTimer) return;
+      clearTimeout(modalTimer);
+      modalTimer = null;
+      const elapsed = Date.now() - modalStartedAt;
+      modalRemainingMs = Math.max(800, modalRemainingMs - elapsed);
+    });
+
+    reservationModal.addEventListener("mouseleave", function () {
+      if (!reservationModal.classList.contains("open") || modalTimer) return;
+      modalStartedAt = Date.now();
+      modalTimer = setTimeout(closeSuccessModal, modalRemainingMs);
+    });
+  }
+
+  if (reservationModalClose) {
+    reservationModalClose.addEventListener("click", closeSuccessModal);
+  }
+
+  // Sets the minimum reservation date to today
   function getTodayISO() {
     const now = new Date();
     const year = now.getFullYear();
@@ -19,7 +79,7 @@ document.addEventListener("DOMContentLoaded", function () {
     dateInput.min = getTodayISO();
   }
 
-  // Point footer PHP link to XAMPP Apache if html/index.html was opened directly from disk or Live Server
+  // Will Point the footer to PHP link to XAMPP Apache if html/index.html was opened directly from disk or Live Server
   if (
     window.location.protocol === "file:" ||
     (window.location.port !== "" && window.location.port !== "80" && window.location.port !== "443")
@@ -36,7 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // Display query-string status message if redirected from standard PHP form submission
+  // Displays the status message if redirected from standard PHP form submission
   const params = new URLSearchParams(window.location.search);
   if (params.get("status") === "success") {
     showFeedback(
@@ -70,6 +130,11 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function showFeedback(type, message) {
+    if (type === "success") {
+      clearFeedback();
+      showSuccessModal(message);
+      return;
+    }
     if (!feedback) return;
     feedback.className = `form-feedback visible ${type}`;
     feedback.textContent = message;
@@ -215,8 +280,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
-      // Resolve endpoint: use relative ../php/reserve.php when served by Apache,
-      // or route directly to local XAMPP Apache if opened via file:// or a dev preview server
+
       const isDirectFileOrPreview =
         window.location.protocol === "file:" ||
         (window.location.port !== "" && window.location.port !== "80" && window.location.port !== "443");
@@ -224,7 +288,6 @@ document.addEventListener("DOMContentLoaded", function () {
         ? "http://localhost/Mama-Njeri-Kitchen/php/reserve.php"
         : form.getAttribute("action");
 
-      // Submit via Fetch to PHP backend so reservation is stored in MySQL seamlessly
       const formData = new FormData(form);
       const originalText = submitBtn ? submitBtn.textContent : "Submit Reservation";
 
@@ -263,7 +326,6 @@ document.addEventListener("DOMContentLoaded", function () {
           );
         }
       } catch (err) {
-        // Fallback if opened outside Apache/XAMPP or network error occurs
         showFeedback(
           "error",
           "Could not reach the PHP server. Please ensure XAMPP (Apache and MySQL) is running and open the site via http://localhost/Mama-Njeri-Kitchen/."
@@ -314,8 +376,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && lightbox && lightbox.classList.contains("open")) {
-      closeLightbox();
+    if (event.key === "Escape") {
+      if (lightbox && lightbox.classList.contains("open")) {
+        closeLightbox();
+      }
+      if (reservationModal && reservationModal.classList.contains("open")) {
+        closeSuccessModal();
+      }
     }
   });
 

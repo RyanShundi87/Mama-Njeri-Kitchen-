@@ -611,6 +611,113 @@ form .button:disabled {
   border: 1px solid #fecdca;
 }
 
+/* Temporary Right-Side Reservation Success Modal */
+.reservation-modal {
+  position: fixed;
+  top: 96px;
+  right: 24px;
+  z-index: 90;
+  width: min(390px, calc(100vw - 32px));
+  background: var(--green);
+  color: var(--white);
+  border: 1px solid rgba(241, 213, 155, 0.35);
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+  padding: 20px 22px 22px;
+  box-shadow: 0 14px 34px rgba(38, 61, 44, 0.28);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(calc(100% + 32px));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.reservation-modal.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.reservation-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.reservation-modal .eyebrow {
+  color: var(--gold);
+  font-size: 0.72rem;
+  margin-bottom: 4px;
+}
+
+.reservation-modal h3 {
+  color: var(--gold);
+  font-size: 1.3rem;
+  margin: 0;
+}
+
+.reservation-modal-body {
+  color: var(--cream);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.reservation-modal-close {
+  background: transparent;
+  border: none;
+  color: var(--gold);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.reservation-modal-close:hover,
+.reservation-modal-close:focus {
+  color: var(--white);
+  transform: scale(1.1);
+}
+
+.reservation-modal-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--green-light);
+}
+
+.reservation-modal-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left center;
+}
+
+.reservation-modal.open .reservation-modal-bar {
+  animation: modalCountdown 5.5s linear forwards;
+}
+
+.reservation-modal.open:hover .reservation-modal-bar {
+  animation-play-state: paused;
+}
+
+@keyframes modalCountdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 .form-note {
   color: var(--muted);
   font-size: 0.85rem;
@@ -740,5 +847,13 @@ form .button:disabled {
 
   .hero {
     min-height: 460px;
+  }
+
+  .reservation-modal {
+    top: auto;
+    bottom: 16px;
+    right: 16px;
+    left: 16px;
+    width: auto;
   }
 }
