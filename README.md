@@ -45,6 +45,6 @@ Mama-Njeri-Kitchen/
 
 ## Image Credits
 
-All photographs are genuine, watermark-free culinary and kitchen photographs sourced from:
+Photographs used in this project are sourced from:
 - **Wikimedia Commons (`Category:Cuisine_of_Kenya`)**: *Nyama Choma (BBQ the Kenyan way)*, *Ugali, beef and vegetables*, *Pilau Rice (Mixed Spiced Rice) & Beef*, *Pilau, beans & chapati*, *Githeri with avocado*, and *Mukimo & Beef Stew* (licensed under Creative Commons CC BY-SA).
 - **Unsplash**: Hero meal banner, kitchen preparation photo, and grilled platter photo (Unsplash License).
