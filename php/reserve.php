@@ -1,6 +1,16 @@
 <?php
 declare(strict_types=1);
 
+// Allow local cross-origin submissions (e.g., if index.html is opened via file:// or Live Server while XAMPP runs)
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Accept, X-Requested-With');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
 require_once __DIR__ . '/db_connect.php';
 
 $wantsJson = (
@@ -44,9 +54,9 @@ $specialRequests = trim((string)($_POST['requests'] ?? ''));
 
 $errors = [];
 
-if ($fullName === '' || mb_strlen($fullName) < 3 || mb_strlen($fullName) > 120) {
-    $errors['name'] = 'Full name must be between 3 and 120 characters.';
-} elseif (!preg_match("/^[\p{L}\s'-]+$/u", $fullName)) {
+if ($fullName === '' || mb_strlen($fullName) < 2 || mb_strlen($fullName) > 120) {
+    $errors['name'] = 'Full name must be between 2 and 120 characters.';
+} elseif (!preg_match("/^[\p{L}\s'.-]+$/u", $fullName)) {
     $errors['name'] = 'Full name should contain letters and spaces only.';
 }
 
@@ -54,8 +64,8 @@ if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors['email'] = 'Please provide a valid email address.';
 }
 
-$normalizedPhone = preg_replace('/[\s()-]+/', '', $phone ?? '');
-if ($normalizedPhone === '' || !preg_match('/^((\+?254|0)[17]\d{8}|\+?\d{9,15})$/', $normalizedPhone)) {
+$normalizedPhone = preg_replace('/[\s().-]+/', '', $phone ?? '');
+if ($normalizedPhone === '' || !preg_match('/^\+?\d{7,15}$/', $normalizedPhone)) {
     $errors['phone'] = 'Please provide a valid telephone number.';
 }
 

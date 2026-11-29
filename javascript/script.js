@@ -19,6 +19,16 @@ document.addEventListener("DOMContentLoaded", function () {
     dateInput.min = getTodayISO();
   }
 
+  // Point footer PHP link to XAMPP Apache if html/index.html was opened directly from disk or Live Server
+  if (
+    window.location.protocol === "file:" ||
+    (window.location.port !== "" && window.location.port !== "80" && window.location.port !== "443")
+  ) {
+    document.querySelectorAll('a[href="../php/view_reservations.php"]').forEach(function (link) {
+      link.href = "http://localhost/Mama-Njeri-Kitchen/php/view_reservations.php";
+    });
+  }
+
   // Pre-select Family Weekend Combo when clicking "Reserve Now" on the special offer
   if (offerReserveBtn && mealSelect) {
     offerReserveBtn.addEventListener("click", function () {
@@ -82,11 +92,11 @@ document.addEventListener("DOMContentLoaded", function () {
           setFieldError("name", "Please enter your full name.");
           return false;
         }
-        if (value.length < 3 || value.length > 120) {
-          setFieldError("name", "Full name must be between 3 and 120 characters.");
+        if (value.length < 2 || value.length > 120) {
+          setFieldError("name", "Full name must be between 2 and 120 characters.");
           return false;
         }
-        if (!/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(value)) {
+        if (!/^[A-Za-zÀ-ÖØ-öø-ÿ' .-]+$/.test(value)) {
           setFieldError("name", "Full name should contain letters and spaces only.");
           return false;
         }
@@ -113,8 +123,8 @@ document.addEventListener("DOMContentLoaded", function () {
           setFieldError("phone", "Please enter your telephone number.");
           return false;
         }
-        const digitsOnly = value.replace(/[\s()-]/g, "");
-        const phonePattern = /^(\+?254|0)[17]\d{8}$|^\+?\d{9,15}$/;
+        const digitsOnly = value.replace(/[\s().-]+/g, "");
+        const phonePattern = /^\+?\d{7,15}$/;
         if (!phonePattern.test(digitsOnly)) {
           setFieldError("phone", "Enter a valid phone number (e.g., 0712 345 678 or +254712345678).");
           return false;
@@ -205,6 +215,15 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
+      // Resolve endpoint: use relative ../php/reserve.php when served by Apache,
+      // or route directly to local XAMPP Apache if opened via file:// or a dev preview server
+      const isDirectFileOrPreview =
+        window.location.protocol === "file:" ||
+        (window.location.port !== "" && window.location.port !== "80" && window.location.port !== "443");
+      const endpoint = isDirectFileOrPreview
+        ? "http://localhost/Mama-Njeri-Kitchen/php/reserve.php"
+        : form.getAttribute("action");
+
       // Submit via Fetch to PHP backend so reservation is stored in MySQL seamlessly
       const formData = new FormData(form);
       const originalText = submitBtn ? submitBtn.textContent : "Submit Reservation";
@@ -215,11 +234,10 @@ document.addEventListener("DOMContentLoaded", function () {
           submitBtn.textContent = "Saving Reservation...";
         }
 
-        const response = await fetch(form.action, {
+        const response = await fetch(endpoint, {
           method: "POST",
           headers: {
-            Accept: "application/json",
-            "X-Requested-With": "XMLHttpRequest"
+            Accept: "application/json"
           },
           body: formData
         });
